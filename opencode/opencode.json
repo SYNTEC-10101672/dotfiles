@@ -51,7 +51,7 @@
           "type": "enabled",
           "clear_thinking": false
         },
-        "reasoningEffort": "high"
+        "reasoningEffort": "low"
       }
     }
   },
