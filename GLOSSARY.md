@@ -114,6 +114,32 @@ _Avoid_: 動態欄寬（明確被否決的方案）
 panel 語境的「今天」＝NBA 官方 scoreboard 的日期基準（US Eastern）；台灣早上對到的是前一個賽程日。
 _Avoid_: 台灣日曆天
 
+### Notion 知識庫
+
+**掛勾 database / 知識 database**:
+ADR 0011 的兩層結構：掛勾 database（`Syntec Issue` / `Topics`）持有頁面與 Memo，知識 database（`Syntec KB` / `Notes`）集中存放平坦條目，兩邊以雙向 relation 連接；條目不存放在掛勾頁下面。
+_Avoid_: 把兩層統稱「知識庫」（漏掉分層會讓 relation 架構的討論失準）
+
+**Syntec KB**:
+公司邊知識 database（`Syntec` 頁下），欄位 `Name` / `Type` select / `Tags` / `Source` / `Issue` relation → `Syntec Issue`；`/note` 的公司側路由目標（見 ADR 0011）。
+_Avoid_: 與個人邊 `Notes` 互換使用（schema 同構但掛勾 relation 不同）
+
+**Notes（知識 database）**:
+個人邊知識 database（頂層，與既有 `Notes` 頁面同名）：欄位同 `Syntec KB`，`Issue` 換成 `Topic` relation；同名歧義是目標識別必須走 properties 的原因。
+_Avoid_: 名稱識別（頂層有兩個 `Notes`，只能以 `Type` 五選項＋relation 的 properties 為準）
+
+**Topics**:
+個人邊掛勾 database（頂層），一列一個 topic，欄位 `Name` / `Status` / `知識` relation；topic 頁由 template 生成，自帶 inline Memo database。
+_Avoid_: 與 `Syntec Issue` 混稱（兩者同構但分屬個人 / 公司邊）
+
+**Memo database**:
+issue / topic 頁內嵌的手 key 原料 database（欄位 `Name`＋`已整理`），由 template 複製、每頁一份、無共用 data source ID；與知識 database 的界線是「結論進 KB，懸案留 memo」。
+_Avoid_: 把 Memo 當知識儲存（無 Type / Tags / Source，不可過濾檢索）
+
+**已整理**:
+Memo row 的 checkbox，標記該原料已被 `/note` 蒸餾成知識條目；無定案結論的 memo 不打勾。
+_Avoid_: 當作「已讀」或一般完成標記（只指已升級成 KB 條目）
+
 ### 部署
 
 **deploy**:
