@@ -58,5 +58,13 @@
   "provider": {
     "copilot": {},
     "zai": {}
+  },
+  "mcp": {
+    "servers": {
+      "notion": {
+        "type": "remote",
+        "url": "https://mcp.notion.com/mcp"
+      }
+    }
   }
 }
