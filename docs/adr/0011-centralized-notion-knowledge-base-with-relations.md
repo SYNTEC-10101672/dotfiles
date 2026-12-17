@@ -20,5 +20,5 @@ status: accepted
 - spec 內部矛盾記錄：Out of Scope 曾寫「個人邊 Memo 機制先不做」，Implementation Decisions 則載明 topic template 帶 inline Memo database；實作依後者（個人邊與公司邊同構上線）。
 - 認識目標 database 一律以 properties 為準（`Type` select 五選項＋`Issue`/`Topic` relation），不靠名稱——頂層同時存在兩個叫 `Notes` 的 database。
 - 標籤治理：tags 集中在單一 database 內演化，配合 `/note` 的「先查後用、沿用優先」規則，避免同義詞分岔（如 `systemd` / `systemd-service`）。
-- 舊 `NOTE :` 筆記與舊 `Content` database 不動、不搬、不補欄位——導入零風險，新舊並存直到 RAG 需要時再議。
+- 舊 `NOTE :` 筆記與舊 `Content` database 不動、不搬、不補欄位——導入零風險，新舊並存直到 RAG 需要時再議。（此條已由 ADR-0012 取代：導入後一週內決定提前遷移，舊資料仍原地不動，以 agent 蒸餾方式轉入 KB。）
 - 回退路徑：git history（`/note` 指令）＋ Notion 端結構為 live 資料，條目累積後回頭成本隨條目數線性增長——此為「難回頭」判準的來源，也是本 ADR 存在的理由。
