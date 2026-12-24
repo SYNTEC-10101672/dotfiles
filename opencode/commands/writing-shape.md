@@ -1,6 +1,6 @@
 ---
 description: "Writing, exploit: shape raw material into an article, paragraph by paragraph."
-argument-hint: [raw material path]
+argument-hint: "[raw material path]"
 ---
 
 Raw material file: $ARGUMENTS

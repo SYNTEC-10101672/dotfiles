@@ -10,6 +10,7 @@
 - 📊 **Tig**: Git 文字介面工具，支援美化的 commit graph 和 vim 風格操作
 - 🖥️ **Herdr**: 主力終端（terminal workspace manager for AI coding agents），tab bar 底部化、hostname/日期時間顯示、tab 自動命名、`alt+j`/`alt+k` 翻頁
 - 🖥️ **opencode**: AI 編程工具設定（`opencode.json`、`cli.json`、全域指示檔 `AGENTS.md`、commands、skills、plugins）
+- 🤖 **Copilot CLI**: 與 OpenCode 共用 `opencode/` 同一份設定（instructions、skills、commands、MCP、Secret Guard），以 symlink 部署到 `~/.copilot/`
 
 ## 快速安裝
 
@@ -51,6 +52,7 @@ make opencode  # 安裝 opencode 設定
 make git       # 安裝 Git 設定
 make tig       # 安裝 Tig 設定
 make herdr     # 安裝 Herdr 設定（主力終端）
+make copilot   # 安裝 Copilot CLI user-level 設定到 ~/.copilot/
 ```
 
 ## Makefile 指令
@@ -88,6 +90,9 @@ dotfiles/
 │   ├── AGENTS.md         # 全域指示檔（部署為 ~/.config/opencode/AGENTS.md）
 │   ├── opencode.json     # 主設定（v2 permissions array、top-level model、explore/title cheap model；見 ADR-0008）
 │   ├── cli.json          # terminal client 偏好（theme、diffs、session 顯示；部署為 ~/.config/opencode/cli.json）
+│   ├── mcp-config.copilot.json # Copilot MCP 設定（symlink 到 ~/.copilot/mcp-config.json）
+│   ├── copilot-settings.json   # Copilot 權限設定（sandbox read-deny；symlink 到 ~/.copilot/settings.json）
+│   ├── hooks/                  # Copilot hooks（guard-staged-scan：gitleaks staged 掃描 + fail-closed）
 │   ├── package.json      # local plugin SDK 依賴與測試工具（guard.ts 用）
 │   ├── tsconfig.json     # 型別檢查設定（tsc --noEmit）
 │   ├── commands/         # slash commands（commit、writing 系列、grill 系列、matt workflow：to-spec、to-tickets、implement；user-only 入口 setup-matt-pocock-skills、handoff、teach、wayfinder、improve-codebase-architecture、retro、wait-what、implement-spec、to-questionnaire、show-me（humanlayer 來源）為自包含 command，工作流內容直接內聯於 command 檔）
@@ -332,6 +337,19 @@ git config --global user.name "Your Name"
 git config --global user.email "your.email@example.com"
 ```
 
+## Copilot CLI 設定
+
+`make copilot` 把 `opencode/` 的設定以 symlink 部署到 `~/.copilot/`：
+
+- `~/.copilot/copilot-instructions.md` ← `opencode/AGENTS.md`（全域指示檔）
+- `~/.copilot/mcp-config.json` ← `opencode/mcp-config.copilot.json`（Notion MCP）
+- `~/.copilot/settings.json` ← `opencode/copilot-settings.json`（sandbox read-deny：敏感檔案的讀取封鎖）
+- `~/.copilot/hooks/guard-staged-scan.{json,ts}`：Secret Guard staged 掃描移植為 Copilot hook（gitleaks，fail-closed）
+- `~/.copilot/skills/<name>/` ← `opencode/skills/<name>/`（10 個 skills，整目錄共用）
+- `~/.copilot/skills/<name>/SKILL.md` ← `opencode/commands/<name>.md`（21 個 commands 以 skills 形式部署，內容零修改）
+
+單一 source 原則：`opencode/` 原生檔是唯一內容來源，Copilot 側一律 symlink，不產生內容副本。修改一律回 `opencode/` 原檔，兩個 harness 同步生效；不要直接編輯 `~/.copilot/` 下的檔案。已知限制：Copilot 的 deny wildcard 不支援 re-allow，`*.env.example` 相對 OpenCode 側會被過度封鎖；guard hook 在 Copilot 側的 timeout 是 fail-open — gitleaks 掃描超過 `timeoutSec`（30s）時 Copilot 會走正常權限流程而非擋下（script 內的 gitleaks 未安裝 / 掃描錯誤仍是 fail-closed）。`~/.copilot/settings.json` 以 repo 管理的 symlink 整檔部署 — 首次 `make copilot` 前既有個人 Copilot settings.json 需先手動備份 / 合併（Makefile 遇非 symlink 檔案只會警告，不會覆蓋）。
+
 ## 解除安裝
 
 ```bash
@@ -348,7 +366,7 @@ make uninstall
 - herdr 0.9.3+（主力終端，唯一受組態的 terminal multiplexer；`alt+j`/`alt+k` 翻頁與 tab 自動命名依賴 jq）
 - fzf（必需，用於 Tig 互動式檔案選擇器）
 - jq（必需，JSON 處理器 — herdr tab 自動命名與一般工具使用）
-- gitleaks（必需，OpenCode secret guard 掃描；未安裝時 AI 的 git commit 會被 fail-closed 擋下）
+- gitleaks（必需，OpenCode 與 Copilot secret guard 掃描；未安裝時 AI 的 git commit 會被 fail-closed 擋下）
 
 新機器完整建置指引請參考 [docs/SETUP.md](docs/SETUP.md)。
 

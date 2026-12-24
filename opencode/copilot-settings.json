@@ -1,0 +1,15 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "userPolicy": {
+      "filesystem": {
+        "deniedPaths": [
+          "**/*.env",
+          "**/*.env.*",
+          "**/*.credentials.json"
+        ]
+      }
+    }
+  },
+  "theme": "dim"
+}

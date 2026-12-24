@@ -1,6 +1,6 @@
 ---
 description: "Writing, explore: mine raw fragments, no structure yet."
-argument-hint: [fragments-save-path]
+argument-hint: "[fragments-save-path]"
 ---
 
 Fragments save path: $ARGUMENTS

@@ -37,3 +37,5 @@ Thumbs.db
 # opencode/ repo dir: dev artifacts only (bun is the package manager; package.json and bun.lock are tracked)
 opencode/node_modules/
 opencode/package-lock.json
+# Copilot CLI runtime lock for the symlinked settings.json
+opencode/copilot-settings.json.lock

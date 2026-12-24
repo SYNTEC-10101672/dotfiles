@@ -11,7 +11,26 @@ QUOTA_ITEM := opencode-quota/quota-toast.jsonc
 
 HERDR_ITEMS := config.toml shell.zsh
 
-.PHONY: all install bashrc zshrc nvim opencode git tig herdr scripts uninstall check help
+# Copilot CLI user-level items as src:dst pairs, both relative to their roots
+# (repo opencode/ and ~/.copilot/). Markdown files are symlinked from the
+# opencode/ source of truth; no content copies on the Copilot side.
+# settings.json is repo-managed (sandbox read-deny list, derived from
+# opencode.json permissions). Copilot deny wildcards have no re-allow, so
+# *.env.example is over-blocked relative to the OpenCode side. The Secret
+# Guard staged-scan hook ships as hooks/*.json (hook registration) plus the
+# standalone script it invokes.
+COPILOT_ITEMS := AGENTS.md:copilot-instructions.md mcp-config.copilot.json:mcp-config.json copilot-settings.json:settings.json hooks/guard-staged-scan.json:hooks/guard-staged-scan.json hooks/guard-staged-scan.ts:hooks/guard-staged-scan.ts
+
+# Personal skills: whole opencode/skills/<name>/ directories are symlinked
+# unmodified to the Copilot personal skills location (~/.copilot/skills/).
+COPILOT_SKILL_DIRS := $(notdir $(wildcard opencode/skills/*))
+
+# Commands as Copilot personal skills: each opencode/commands/<name>.md is
+# deployed as a directory plus a SKILL.md file symlink (mkdir + ln), per the
+# spec's file mapping. No command name collides with a skill directory above.
+COPILOT_COMMANDS := $(notdir $(wildcard opencode/commands/*.md))
+
+.PHONY: all install bashrc zshrc nvim opencode git tig herdr copilot scripts uninstall check help
 
 all: install
 
@@ -31,9 +50,10 @@ help:
 	@echo "  make git       - Install git configuration"
 	@echo "  make tig       - Install tig configuration"
 	@echo "  make herdr     - Install herdr configuration (primary terminal)"
+	@echo "  make copilot   - Install Copilot CLI user-level configuration (instructions, mcp-config.json, settings.json read-deny, secret guard staged-scan hook, skills/, commands as skills/)"
 	@echo "  make scripts   - Install utility scripts to ~/bin"
 
-install: zshrc nvim opencode git tig herdr scripts
+install: zshrc nvim opencode git tig herdr copilot scripts
 	@echo "✓ Dotfiles installed successfully"
 
 zshrc:
@@ -105,6 +125,36 @@ herdr:
 		done
 	@echo "✓ Herdr configuration installed"
 
+copilot:
+	@echo "Installing Copilot CLI user-level configuration..."
+	@mkdir -p $(HOME)/.copilot/hooks
+	@for f in $(COPILOT_ITEMS); do \
+			src=$${f%%:*}; dst=$${f##*:}; \
+			if [ -e "$(HOME)/.copilot/$$dst" ] && [ ! -L "$(HOME)/.copilot/$$dst" ]; then \
+				echo "⚠ .copilot/$$dst exists and is not a symlink — remove it manually and re-run"; \
+			else \
+				ln -sfn $(ROOT_DIR)/opencode/$$src $(HOME)/.copilot/$$dst; \
+			fi; \
+		done
+	@mkdir -p $(HOME)/.copilot/skills
+	@for d in $(COPILOT_SKILL_DIRS); do \
+			if [ -e "$(HOME)/.copilot/skills/$$d" ] && [ ! -L "$(HOME)/.copilot/skills/$$d" ]; then \
+				echo "⚠ .copilot/skills/$$d exists and is not a symlink — remove it manually and re-run"; \
+			else \
+				ln -sfn $(ROOT_DIR)/opencode/skills/$$d $(HOME)/.copilot/skills/$$d; \
+			fi; \
+		done
+	@for c in $(COPILOT_COMMANDS); do \
+			name=$${c%.md}; \
+			mkdir -p $(HOME)/.copilot/skills/$$name; \
+			if [ -e "$(HOME)/.copilot/skills/$$name/SKILL.md" ] && [ ! -L "$(HOME)/.copilot/skills/$$name/SKILL.md" ]; then \
+				echo "⚠ .copilot/skills/$$name/SKILL.md exists and is not a symlink — remove it manually and re-run"; \
+			else \
+				ln -sfn $(ROOT_DIR)/opencode/commands/$$c $(HOME)/.copilot/skills/$$name/SKILL.md; \
+			fi; \
+		done
+	@echo "✓ Copilot CLI configuration installed"
+
 scripts:
 	@echo "Installing utility scripts..."
 	@mkdir -p $(HOME)/bin
@@ -138,6 +188,28 @@ uninstall:
 			if [ -L "$(HOME)/.config/herdr/$$f" ]; then \
 				echo "  Removing .config/herdr/$$f"; \
 				rm "$(HOME)/.config/herdr/$$f"; \
+			fi; \
+		done
+	@echo "Removing Copilot CLI configuration symlinks..."
+	@for f in $(COPILOT_ITEMS); do \
+			dst=$${f##*:}; \
+			if [ -L "$(HOME)/.copilot/$$dst" ]; then \
+				echo "  Removing .copilot/$$dst"; \
+				rm "$(HOME)/.copilot/$$dst"; \
+			fi; \
+		done
+	@for d in $(COPILOT_SKILL_DIRS); do \
+			if [ -L "$(HOME)/.copilot/skills/$$d" ]; then \
+				echo "  Removing .copilot/skills/$$d"; \
+				rm "$(HOME)/.copilot/skills/$$d"; \
+			fi; \
+		done
+	@for c in $(COPILOT_COMMANDS); do \
+			name=$${c%.md}; \
+			if [ -L "$(HOME)/.copilot/skills/$$name/SKILL.md" ]; then \
+				echo "  Removing .copilot/skills/$$name/SKILL.md"; \
+				rm "$(HOME)/.copilot/skills/$$name/SKILL.md"; \
+				rmdir "$(HOME)/.copilot/skills/$$name" 2>/dev/null || true; \
 			fi; \
 		done
 	@echo "Removing scripts..."
@@ -211,6 +283,52 @@ check:
 				echo "✗ .config/herdr/$$f (exists but not a symlink)"; \
 			else \
 				echo "✗ .config/herdr/$$f (not found)"; \
+			fi; \
+		done
+	@echo ""
+	@echo "Checking Copilot CLI configuration..."
+	@for f in $(COPILOT_ITEMS); do \
+			src=$${f%%:*}; dst=$${f##*:}; \
+			if [ -L "$(HOME)/.copilot/$$dst" ]; then \
+				target=$$(readlink "$(HOME)/.copilot/$$dst"); \
+				if [ "$$target" = "$(ROOT_DIR)/opencode/$$src" ]; then \
+					echo "✓ .copilot/$$dst -> $$target"; \
+				else \
+					echo "⚠ .copilot/$$dst -> $$target (unexpected target)"; \
+				fi; \
+			elif [ -e "$(HOME)/.copilot/$$dst" ]; then \
+				echo "✗ .copilot/$$dst (exists but not a symlink)"; \
+			else \
+				echo "✗ .copilot/$$dst (not found)"; \
+			fi; \
+		done
+	@for d in $(COPILOT_SKILL_DIRS); do \
+			if [ -L "$(HOME)/.copilot/skills/$$d" ]; then \
+				target=$$(readlink "$(HOME)/.copilot/skills/$$d"); \
+				if [ "$$target" = "$(ROOT_DIR)/opencode/skills/$$d" ]; then \
+					echo "✓ .copilot/skills/$$d -> $$target"; \
+				else \
+					echo "⚠ .copilot/skills/$$d -> $$target (unexpected target)"; \
+				fi; \
+			elif [ -e "$(HOME)/.copilot/skills/$$d" ]; then \
+				echo "✗ .copilot/skills/$$d (exists but not a symlink)"; \
+			else \
+				echo "✗ .copilot/skills/$$d (not found)"; \
+			fi; \
+		done
+	@for c in $(COPILOT_COMMANDS); do \
+			name=$${c%.md}; \
+			if [ -L "$(HOME)/.copilot/skills/$$name/SKILL.md" ]; then \
+				target=$$(readlink "$(HOME)/.copilot/skills/$$name/SKILL.md"); \
+				if [ "$$target" = "$(ROOT_DIR)/opencode/commands/$$c" ]; then \
+					echo "✓ .copilot/skills/$$name/SKILL.md -> $$target"; \
+				else \
+					echo "⚠ .copilot/skills/$$name/SKILL.md -> $$target (unexpected target)"; \
+				fi; \
+			elif [ -e "$(HOME)/.copilot/skills/$$name/SKILL.md" ]; then \
+				echo "✗ .copilot/skills/$$name/SKILL.md (exists but not a symlink)"; \
+			else \
+				echo "✗ .copilot/skills/$$name/SKILL.md (not found)"; \
 			fi; \
 		done
 	@echo ""

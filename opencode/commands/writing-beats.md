@@ -1,6 +1,6 @@
 ---
 description: Writing, exploit; assemble raw material into a journey of beats, grounding each term before a beat leans on it.
-argument-hint: [raw material path]
+argument-hint: "[raw material path]"
 ---
 
 Raw material file: $ARGUMENTS

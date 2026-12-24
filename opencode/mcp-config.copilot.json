@@ -1,0 +1,10 @@
+{
+  "_comment": "Sync note: the notion server url below must stay in sync with the mcp section of opencode/opencode.json (single source of truth). JSON has no comments, so this _comment key stands in for the in-file note. Copilot-side format: type http (not OpenCode's remote).",
+  "mcpServers": {
+    "notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp",
+      "tools": ["*"]
+    }
+  }
+}

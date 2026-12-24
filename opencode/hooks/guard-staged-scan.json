@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash",
+        "bash": "bun $HOME/.copilot/hooks/guard-staged-scan.ts",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}
