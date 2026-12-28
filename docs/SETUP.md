@@ -233,7 +233,68 @@ opencode --version
 
 ---
 
-## 8. ~/.env 設定
+## 8. herdr
+
+herdr 是主力終端（terminal workspace manager）。使用官方安裝腳本安裝（發佈為 release binary，裝到 `~/.local/bin/herdr`，無套件管理器 release；腳本會下載並驗證 SHA-256）：
+
+```bash
+curl -fsSL https://herdr.dev/install.sh | sh
+```
+
+確認 `~/.local/bin` 已加入 `PATH`（同 gitleaks）。之後的版本更新用內建指令 `herdr update`（stable channel）。
+
+部署 repo 的 herdr 設定（`config.toml` → `~/.config/herdr/config.toml`、`shell.zsh` → `~/.config/herdr/shell.zsh`）：
+
+```bash
+make herdr
+```
+
+`shell.zsh` 是 tab 自動命名整合（見 ADR-0003），由 `.zshrc` 自動 source，只在 herdr pane 內生效、其他 shell 環境自動 no-op；部署後開新 terminal 即可。
+
+驗證：
+
+```bash
+herdr --version
+```
+
+### Agent-state integration
+
+herdr sidebar 的 agent 狀態（working/idle）預設來自 fallback 螢幕偵測。安裝 herdr 的 agent-state integration 後，OpenCode 透過 plugin 主動回報 lifecycle 狀態，偵測升級為即時回報。
+
+新機器的安裝順序：先跑 `make install`（或至少 `make opencode` 與 `make copilot`）deploy symlink，再跑整合安裝：
+
+```bash
+herdr integration install opencode
+```
+
+順序不可對調的原因：`cli.json` 的 `plugins` 設定含 `"./herdr-opencode"`，指向只有整合安裝才會建立的目錄。只跑 `make opencode` 時，這個設定指向不存在的路徑，直到整合安裝跑完才成立。
+
+此指令會在 `~/.config/opencode/` 寫入 integration 檔案，兩類歸屬不同：
+
+- 隨 repo 佈署：`plugins/herdr-agent-state.js`（agent-state plugin，`plugins/` 為整目錄 symlink，檔案由此 repo 管理）與 `cli.json` 的 `plugins` 設定（repo 側 pointer，已 commit）。
+- machine-local：`herdr-opencode/`（TUI session 整合）與 `tui.jsonc`，由指令在本機建立，不進 repo。
+
+`cli.json` 經 symlink 部署後，`herdr integration install opencode` 直接透過 symlink 編輯 repo 檔案，因此 committed pointer 與 machine-local 檔案保持同步，兩邊不會漂移。
+
+部署 Copilot CLI 的機器（已跑 `make copilot`）另裝 Copilot 版：hook 寫入 `~/.copilot/hooks/`（machine-local），`copilot-settings.json` 的 SessionStart hook 隨 repo 佈署：
+
+```bash
+herdr integration install copilot
+```
+
+已知限制：`copilot-settings.json` 的 SessionStart hook 指向 `/home/<user>/.copilot/hooks/herdr-agent-state.sh`，是絕對路徑且含使用者名稱。在新機器或不同 username 下，重跑 `herdr integration install copilot` 即可改寫成正確路徑。此 repo 為單人使用，不將該路徑改為可攜式。
+
+驗證：
+
+```bash
+herdr integration status
+```
+
+`opencode`（與有裝的 `copilot`）顯示 `current (v…)` 即已安裝。此後新開的 OpenCode session 在 herdr pane 內執行時，sidebar 狀態即時反映 working/idle。
+
+---
+
+## 9. ~/.env 設定
 
 複製範本並填入 credentials：
 
@@ -248,7 +309,7 @@ source ~/.zshrc
 
 ---
 
-## 9. 選用 — .NET SDK 與 OmniSharp（C# 開發）
+## 10. 選用 — .NET SDK 與 OmniSharp（C# 開發）
 
 ### .NET SDK
 
@@ -278,7 +339,7 @@ ln -sf ~/.omnisharp/OmniSharp ~/.omnisharp/omnisharp
 
 ---
 
-## 10. 驗證
+## 11. 驗證
 
 執行 `make check` 確認 symlink 狀態：
 
@@ -289,7 +350,7 @@ make check
 確認所有必要工具已安裝：
 
 ```bash
-for cmd in bash git make nvim jq curl fzf tig rg fd ag node python3 opencode sshpass gitleaks; do
+for cmd in bash git make nvim jq curl fzf tig rg fd ag node python3 opencode sshpass gitleaks herdr; do
   command -v $cmd &>/dev/null && echo "✓ $cmd" || echo "✗ $cmd: NOT FOUND"
 done
 # atuin 安裝在 ~/.atuin/bin/，需開新 terminal 或 source ~/.zshrc 後才能查到

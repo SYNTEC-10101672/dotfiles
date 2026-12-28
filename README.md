@@ -345,7 +345,7 @@ git config --global user.email "your.email@example.com"
 - `~/.copilot/mcp-config.json` ← `opencode/mcp-config.copilot.json`（Notion MCP）
 - `~/.copilot/settings.json` ← `opencode/copilot-settings.json`（sandbox read-deny：敏感檔案的讀取封鎖）
 - `~/.copilot/hooks/guard-staged-scan.{json,ts}`：Secret Guard staged 掃描移植為 Copilot hook（gitleaks，fail-closed）
-- `~/.copilot/skills/<name>/` ← `opencode/skills/<name>/`（10 個 skills，整目錄共用）
+- `~/.copilot/skills/<name>/` ← `opencode/skills/<name>/`（11 個 skills，整目錄共用）
 - `~/.copilot/skills/<name>/SKILL.md` ← `opencode/commands/<name>.md`（21 個 commands 以 skills 形式部署，內容零修改）
 
 單一 source 原則：`opencode/` 原生檔是唯一內容來源，Copilot 側一律 symlink，不產生內容副本。修改一律回 `opencode/` 原檔，兩個 harness 同步生效；不要直接編輯 `~/.copilot/` 下的檔案。已知限制：Copilot 的 deny wildcard 不支援 re-allow，`*.env.example` 相對 OpenCode 側會被過度封鎖；guard hook 在 Copilot 側的 timeout 是 fail-open — gitleaks 掃描超過 `timeoutSec`（30s）時 Copilot 會走正常權限流程而非擋下（script 內的 gitleaks 未安裝 / 掃描錯誤仍是 fail-closed）。`~/.copilot/settings.json` 以 repo 管理的 symlink 整檔部署 — 首次 `make copilot` 前既有個人 Copilot settings.json 需先手動備份 / 合併（Makefile 遇非 symlink 檔案只會警告，不會覆蓋）。

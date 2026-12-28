@@ -1,12 +1,14 @@
 # VENDORED
 
-第三方 skills/commands 的 vendor 基準線記錄（matt 系列、humanlayer 系列）：每個 vendored 項目的 upstream path、版本基準、包裝形式與本地客製。包裝形式詞彙（model skill、dual-entry、user-only 入口、wrapper command）定義於 repo 根目錄 `GLOSSARY.md`；user-only 入口自包含化的決策見 ADR-0001。
+第三方 skills/commands 的 vendor 基準線記錄（matt 系列、humanlayer 系列、herdr skill）：每個 vendored 項目的 upstream path、版本基準、包裝形式與本地客製。包裝形式詞彙（model skill、dual-entry、user-only 入口、wrapper command）定義於 repo 根目錄 `GLOSSARY.md`；user-only 入口自包含化的決策見 ADR-0001。
 
 **目前基準：[mattpocock/skills v1.3.2](https://github.com/mattpocock/skills/tree/v1.3.2) @ `d1478fc`**（升級方式：checkout upstream tag 後逐項 diff，保留記錄於此的本地差異）。
 
 ## Skills（`opencode/skills/`）
 
 Upstream frontmatter 保持原文（含 `name:`）；目錄內含 upstream 的參考檔。狀態「zero-diff」= 與 upstream v1.3.2 對應目錄 `diff -r` 為零。
+
+herdr skill 的 upstream 為本機 herdr binary 的 `herdr --skill` 輸出，基準 = **herdr 0.9.5**；升級 = 對新版輸出 diff 後重新 vendor（SKILL.md 為逐字輸出，含 HERDR_ENV guard 原文）。
 
 | skill | upstream path | 形式 | v1.3.2 狀態 | 客製 |
 |---|---|---|---|---|
@@ -15,6 +17,7 @@ Upstream frontmatter 保持原文（含 `name:`）；目錄內含 upstream 的�
 | diagnosing-bugs | `skills/engineering/diagnosing-bugs` | model skill | zero-diff | 無 |
 | domain-modeling | `skills/engineering/domain-modeling` | model skill（dual-entry 內容 home） | zero-diff | 無（`CONTEXT-FORMAT.md` 已隨 v1.3.1 改名 `GLOSSARY-FORMAT.md`，見 ADR-0004） |
 | grilling | `skills/productivity/grilling` | model skill（dual-entry，grill-me / grill-with-docs 的內容來源） | zero-diff | 無 |
+| herdr | `herdr --skill`（本機 binary 輸出） | model skill | herdr 0.9.5 逐字同步 | 無 |
 | prototype | `skills/engineering/prototype` | model skill | SKILL.md + 參考檔同步 | `agents/openai.yaml` 未 vendor |
 | research | `skills/engineering/research` | model skill | body 本地客製 | 可派 subagent 時在背景研究；已是 subagent 或無法委派時，直接執行同一套研究步驟，確認 Markdown 結果已儲存並回報路徑 |
 | tdd | `skills/engineering/tdd` | model skill | zero-diff | 無（v1.3.1 sync 補回 `agents/openai.yaml`） |
