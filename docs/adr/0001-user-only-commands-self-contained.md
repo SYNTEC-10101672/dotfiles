@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: partially superseded by 0013-flagged-skill-dir-user-only-entry.md (delete-the-skill-file mechanism only; dual-entry and inline-appendix decisions stand)
 ---
 
 # User-only 入口自包含，skills 僅留 dual-entry

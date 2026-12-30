@@ -23,12 +23,17 @@ COPILOT_ITEMS := AGENTS.md:copilot-instructions.md mcp-config.copilot.json:mcp-c
 
 # Personal skills: whole opencode/skills/<name>/ directories are symlinked
 # unmodified to the Copilot personal skills location (~/.copilot/skills/).
-COPILOT_SKILL_DIRS := $(notdir $(wildcard opencode/skills/*))
+# pstack skills embed OpenCode-specific machinery (session export CLI,
+# skill-tool forwarding) and are excluded from the Copilot mirror.
+PSTACK_SKILL_DIRS := show-me-your-work create-verification-skill maintain-verification-skill
+COPILOT_SKILL_DIRS := $(filter-out $(PSTACK_SKILL_DIRS),$(notdir $(wildcard opencode/skills/*)))
 
 # Commands as Copilot personal skills: each opencode/commands/<name>.md is
 # deployed as a directory plus a SKILL.md file symlink (mkdir + ln), per the
 # spec's file mapping. No command name collides with a skill directory above.
-COPILOT_COMMANDS := $(notdir $(wildcard opencode/commands/*.md))
+# pstack wrapper commands forward to the excluded skills above.
+PSTACK_COMMANDS := $(PSTACK_SKILL_DIRS:%=%.md)
+COPILOT_COMMANDS := $(filter-out $(PSTACK_COMMANDS),$(notdir $(wildcard opencode/commands/*.md)))
 
 .PHONY: all install bashrc zshrc nvim opencode git tig herdr copilot scripts uninstall check help
 

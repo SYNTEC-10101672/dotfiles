@@ -1,6 +1,6 @@
 # VENDORED
 
-第三方 skills/commands 的 vendor 基準線記錄（matt 系列、humanlayer 系列、herdr skill）：每個 vendored 項目的 upstream path、版本基準、包裝形式與本地客製。包裝形式詞彙（model skill、dual-entry、user-only 入口、wrapper command）定義於 repo 根目錄 `GLOSSARY.md`；user-only 入口自包含化的決策見 ADR-0001。
+第三方 skills/commands 的 vendor 基準線記錄（matt 系列、humanlayer 系列、pstack 系列、herdr skill）：每個 vendored 項目的 upstream path、版本基準、包裝形式與本地客製。包裝形式詞彙（model skill、dual-entry、user-only 入口、wrapper command、flag 包裝 skill 目錄）定義於 repo 根目錄 `GLOSSARY.md`；user-only 入口自包含化的決策見 ADR-0001（flag 包裝形式見 ADR-0013）。
 
 **目前基準：[mattpocock/skills v1.3.2](https://github.com/mattpocock/skills/tree/v1.3.2) @ `d1478fc`**（升級方式：checkout upstream tag 後逐項 diff，保留記錄於此的本地差異）。
 
@@ -54,6 +54,21 @@ User-only 入口的改裝規則（ADR-0001）：剝除 `name:` 與 `disable-mode
 | command | upstream path | 形式 | 客製 |
 |---|---|---|---|
 | show-me | `plugins/show-me/skills/show-me/SKILL.md` | user-only 自包含 | 剝 `name:`/`disable-model-invocation`，改掛 opencode command `description`；加 terminal 環境說明行（inline Mermaid 不渲染）；Mermaid inline 節改寫為 .md artifact（`mkdir -p /tmp/opencode/show-me`、寫 `{description}.md`、印路徑 — VSCode markdown preview 觀看、GitHub-paste-ready）；HTML artifact 同目錄寫 `{description}.html` + 印路徑、移除 `open`（headless server）；text 格式、diff、guidance 保持 upstream 原文 |
+
+## pstack 系列（`opencode/skills/` + `opencode/commands/`）
+
+**來源：[cursor/plugins](https://github.com/cursor/plugins) 的 `pstack/` 目錄** @ `af458a9`（2026-12-03；upstream 無 tag，以 commit 為基準，比照 humanlayer 系列，升級 = checkout 該 commit 後逐項 diff，保留記錄於此的本地差異）。每個 skill 的包裝形式 = flag 包裝 skill 目錄（frontmatter 帶 `disable-model-invocation: true`，實測於 opencode v2.7.0 從 skill listing 隱藏，見 ADR-0013）＋ `commands/` 側同名薄 wrapper；upstream body 逐字同步（英文，含 frontmatter 的 `name:`/`description:` 與 flag 原文），`scripts/`、`references/` 逐字 vendor，本地差異一律記在 SKILL.md 檔尾「本地客製（非 upstream）」段。flag 為 upstream 原文（pstack 本身即 user-invoked 設計），非本地新增。
+
+| 項目 | upstream path | 形式 | 客製 |
+|---|---|---|---|
+| show-me-your-work | `pstack/skills/show-me-your-work` | flag 包裝 skill 目錄（SKILL.md + `scripts/log.sh` + `references/decision-log-template.tsv` 逐字 vendor）+ wrapper | transcript 審計改讀 `opencode session export $OPENCODE_SESSION_ID`（變數缺席時 `opencode session list` 取最近 session 並在 log 記錄不確定性，取代 upstream 的 `agent-transcripts/` / `~/.cursor/projects/` 路徑）；cross-model reviewer subagent pin `github-copilot/gpt-6.2-sol`（本 harness subagents 一律背景執行）；unslop、encode-lessons-in-structure、poteto-mode Subagents 三個未 port 的引用以尾段一句白話規則取代 |
+| create-verification-skill | `pstack/skills/create-verification-skill` | flag 包裝 skill 目錄（SKILL.md + `references/feature-map-example/` 逐字 vendor）+ wrapper | 產出目標 `.cursor/skills/verify-<app>/` 改為 target repo 的 `.opencode/skills/verify-<app>/SKILL.md`（frontmatter 僅 `name:`+`description:`、刻意 model-visible 不加 flag）；Cursor Task subagent 對應為背景 subagent；section 5 的 `/maintain-verification-skill` pointer 由本地同名 wrapper 滿足；Secret Guard：只讀 `.env.example` 型允許檔認識格式，真實憑證一律來自使用者、不讀 read-deny 檔 |
+| maintain-verification-skill | `pstack/skills/maintain-verification-skill` | flag 包裝 skill 目錄（SKILL.md 僅此一檔，upstream 無 scripts/references）+ wrapper | step 0 目標定位 `.cursor/skills/verify-*` 改為 `.opencode/skills/verify-*`；step 2 source wave 改每 feature 檔一個背景唯讀 subagent（agent type `explore`）；poteto-models rule file 與 helpers rule source 未 port，以尾段白話規則取代；僅手動觸發（`/maintain-verification-skill`），不排程、不掛進既有 commands |
+| show-me-your-work（command） | —（本地自製 wrapper） | wrapper command | 薄轉發：`$ARGUMENTS` → Skill tool `show-me-your-work`（body 非 upstream 原文） |
+| create-verification-skill（command） | —（本地自製 wrapper） | wrapper command | 薄轉發：`$ARGUMENTS` → Skill tool `create-verification-skill`（body 非 upstream 原文） |
+| maintain-verification-skill（command） | —（本地自製 wrapper） | wrapper command | 薄轉發：`$ARGUMENTS` → Skill tool `maintain-verification-skill`（body 非 upstream 原文） |
+
+上游授權 MIT（(c) 2026 Lauren Tan，`pstack/LICENSE`），attribution 保留在各 SKILL.md 尾段。
 
 ## 暫不採用
 
