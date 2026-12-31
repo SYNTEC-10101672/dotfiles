@@ -37,7 +37,7 @@ User-only 入口的改裝規則（ADR-0001）：剝除 `name:` 與 `disable-mode
 | improve-codebase-architecture | `skills/engineering/improve-codebase-architecture` | user-only 自包含 | body + 附錄同步 | 剝 frontmatter；`HTML-REPORT.md` 內聯為 `#html-report-format` 附錄（內容逐字一致） |
 | retro | `skills/engineering/retro` | user-only 自包含 | body 原文同步 | 剝 frontmatter；`argument-hint` + `$ARGUMENTS`（session，預設 current） |
 | setup-matt-pocock-skills | `skills/engineering/setup-matt-pocock-skills` | user-only 自包含 | body + 附錄同步 | 剝 frontmatter；5 個參考檔（issue-tracker github/gitlab/local、triage-labels、domain）內聯為附錄（內容逐字一致，anchor 連結化） |
-| teach | `skills/productivity/teach` | user-only 自包含 | body 本地客製 + 附錄同步 | 剝 frontmatter；`argument-hint` + `$ARGUMENTS`；內聯 4 個 format 附錄，格式連結指向對應附錄（RESOURCES-FORMAT 內 `[SKILL.md](./SKILL.md)` 改寫為 `#philosophy`）；workspace 路徑以專案指定位置為準（本 repo 的 herdr 教學 workspace 見根目錄 `AGENTS.md`），未指定時才用呼叫目錄 |
+| teach | `skills/productivity/teach` | user-only 自包含 | body 本地客製 + 附錄同步 | 剝 frontmatter；`argument-hint` + `$ARGUMENTS`；內聯 4 個 format 附錄，格式連結指向對應附錄（RESOURCES-FORMAT 內 `[SKILL.md](./SKILL.md)` 改寫為 `#philosophy`）；併入 upstream main 新增的引用規則一行（Only cite URLs you have opened this session，v1.3.2 後新增）；檔尾本地客製段：課本品質規則（一句一重點、三明治結構、SVG 禁 ASCII art、坡度檢查、練習答案入課本）＋課後檢查 `scripts/teach-check.py`；workspace 路徑以專案指定位置為準（本 repo 的 herdr 教學 workspace 見根目錄 `AGENTS.md`），未指定時才用呼叫目錄 |
 | to-questionnaire | `skills/productivity/to-questionnaire` | user-only 自包含 | body 原文同步 | 剝 frontmatter；`argument-hint` + `$ARGUMENTS`（questionnaire topic） |
 | to-spec | `skills/engineering/to-spec` | user-only 自包含 | body 原文同步 | 僅剝 frontmatter |
 | to-tickets | `skills/engineering/to-tickets` | user-only 自包含 | body 本地客製 | 剝 frontmatter；只允許建立 parent–child 關係所需的變更，依 tracker 使用原生關係或文件指定的替代方式；不得關閉或做其他編輯 |

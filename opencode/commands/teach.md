@@ -92,6 +92,7 @@ The user may specify an exact thing they want to learn. If they don't, figure ou
 Lessons should be designed around a skill the user is going to learn. The knowledge in the lesson should be only what's required to acquire that skill. You teach the knowledge first, then get the user to practice the skills via an interactive feedback loop.
 
 Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.
+Only cite URLs you have opened this session.
 
 For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
 
@@ -303,3 +304,26 @@ Write one when any of these is true:
 
 When a later record contradicts an earlier one (the user's understanding deepened or corrected), mark the old record `Status: superseded by LR-NNNN` rather than deleting it. The history of how understanding evolved is itself useful signal.
 ````
+
+---
+
+# 本地客製（非 upstream）：課本品質與檢查
+
+Upstream 規則管「教什麼」與「教學法」。以下管「課本本身」的品質，來自使用者實測回饋（內容有 AI 味、新手看不懂、ASCII 圖跑版）。目標讀者是累的新手，不是部落格讀者。
+
+- 課文一句一個重點。新術語先用一句白話定義，之後才用。
+- 每個 code block 與每張圖採三明治結構：前面一句話講它在做什麼，後面逐行或逐區解讀。
+- code block 上限 25 行，附標籤欄與語法高亮（共用元件放 workspace 的 `assets/`）；大範例拆成遞進步驟。
+- 圖一律 SVG。波形、電路、流程圖禁用 `<pre>` ASCII art——在讀者的環境會跑版。
+- 坡度檢查：主題含語法或符號時，先確認前置概念已有課（或本課前半部）涵蓋，語法才出場。
+- 練習的答案寫進課本（摺疊的 `<details class="answer">`）。對話裡的答案，session 結束就消失了。
+
+## 課後檢查
+
+出課後、打開檔案前，對每個新產出的 lesson 執行：
+
+```sh
+python3 ~/.config/opencode/scripts/teach-check.py lessons/<file>.html
+```
+
+它檢查：quiz 選項等長、答案位置分散、每題有解說、SVG well-formed、`<pre>` 無 ASCII art、必要區塊（TOC、goal callout、ask 提醒、共用 stylesheet）、內部連結與 src 存在。有輸出就修完再開課；綠燈（OK）才打開檔案給使用者。
