@@ -56,6 +56,10 @@ sequenceDiagram
     Daemon-->>UI: stream result
 ```
 
+Before printing any artifact path, run `python3 ~/.config/opencode/scripts/show-me-check.py <artifact>` (works for .md/.html/.svg). It catches invalid Mermaid diagram types, malformed SVG, and broken internal links — fix what it reports, then print the path.
+
+- Show what Mermaid cannot express — waveforms, timing marks, circuit sketches, anything needing exact placement — as hand-drawn SVG. Write it to `/tmp/opencode/show-me/{description}.svg`, plus a one-line `/tmp/opencode/show-me/{description}.md` embedding it with `![]({description}.svg)`, and print the .md path: VSCode's markdown preview renders the image natively, while a raw .svg opens as source. Compute every coordinate; this format has no auto-layout to save you.
+
 - Use `diff` when the point is what changes and the surrounding shape already exists. Match the diff shape to the topic.
 
 For a component change:
@@ -118,6 +122,8 @@ function expandSkill(command: string): string {
 - For a visual UI, layout, state comparison, or concept too dense for a Mermaid artifact, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Write it to `/tmp/opencode/show-me/{description}.html` (`mkdir -p` first) and print the path. Do not try to open it — this is a headless server; the user opens artifacts from VSCode.
 
 ### guidance
+
+Pick the medium by density, cheapest first: terminal text or diff → Mermaid (node-edge relationships) → hand-drawn SVG (exact placement, waveforms, circuits) → one HTML page (styling, state comparisons, multi-view layouts, step-through interaction). Video is not a show-me medium: it cannot be scanned or quoted, and every edit regenerates the whole file — reach for HTML step-through interaction when something must move.
 
 Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question or the options to resolve the current discussion point.
 

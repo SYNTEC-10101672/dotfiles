@@ -53,7 +53,7 @@ User-only 入口的改裝規則（ADR-0001）：剝除 `name:` 與 `disable-mode
 
 | command | upstream path | 形式 | 客製 |
 |---|---|---|---|
-| show-me | `plugins/show-me/skills/show-me/SKILL.md` | user-only 自包含 | 剝 `name:`/`disable-model-invocation`，改掛 opencode command `description`；加 terminal 環境說明行（inline Mermaid 不渲染）；Mermaid inline 節改寫為 .md artifact（`mkdir -p /tmp/opencode/show-me`、寫 `{description}.md`、印路徑 — VSCode markdown preview 觀看、GitHub-paste-ready）；HTML artifact 同目錄寫 `{description}.html` + 印路徑、移除 `open`（headless server）；text 格式、diff、guidance 保持 upstream 原文 |
+| show-me | `plugins/show-me/skills/show-me/SKILL.md` | user-only 自包含 | 剝 `name:`/`disable-model-invocation`，改掛 opencode command `description`；加 terminal 環境說明行（inline Mermaid 不渲染）；Mermaid inline 節改寫為 .md artifact（`mkdir -p /tmp/opencode/show-me`、寫 `{description}.md`、印路徑 — VSCode markdown preview 觀看、GitHub-paste-ready）；新增 SVG 格式條目（`{description}.svg` + 一行 `{description}.md` 內嵌 `![]()`，手算座標、mermaid 表達不了的圖用）；guidance 加媒體樓梯（text/diff → mermaid → SVG → HTML，影片非 show-me 媒體）；HTML artifact 同目錄寫 `{description}.html` + 印路徑、移除 `open`（headless server）；text 格式、diff、guidance 保持 upstream 原文；artifact 印路徑前跑 `scripts/show-me-check.py`（mermaid 型別、SVG、內部連結，與 teach-check 共用檢查函式） |
 
 ## pstack 系列（`opencode/skills/` + `opencode/commands/`）
 
